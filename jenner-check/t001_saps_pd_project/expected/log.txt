@@ -1,0 +1,387 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          *Tristan Macy;
+5          *12/11/2020;
+6
+7          *Data Cleaning:;
+8          DATA center_a;
+9          	INFILE DATALINES DLM="," DSD firstobs=2 missover ;
+10         	INPUT id gender age visit score center;
+11         	center=1;
+12         	FORMAT id gender age visit score center;
+13         	DATALINES;
+49         ;
+50         	RUN;
+
+NOTE: The data set WORK.CENTER_A has 34 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+51         	PROC PRINT DATA=center_a;
+52         	RUN;
+
+NOTE: There were 34 observations read from the data set WORK.CENTER_A.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+53
+54
+55
+56         PROC SORT DATA = center_a;
+57         	BY id visit;
+58         RUN;
+NOTE: There were 34 observations read from the data set WORK.CENTER_A.
+NOTE: The data set WORK.CENTER_A has 34 observations and 6 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+59
+60         *Center A Revised Figure 1;
+61
+62
+63         DATA center_a_revised;
+64         	SET center_a;
+65         	BY id;
+66         	ARRAY addids{3} score1-score3;
+67         	RETAIN score1-score3;
+68         	IF (FIRST.id) THEN DO i = 1 TO 3;
+69         		addids{i} = .;
+70         	END;
+71         	addids{visit} = score;
+72         	IF (LAST.id);
+73         	ARRAY addidss{3} score1-score3;
+74         	DO ii = 1 TO 3;
+75         		score = addidss{ii};
+76         		visit = ii;
+77         		OUTPUT;
+78         	END;
+79
+80         	DROP score1 score2 score3 i ii;
+81         RUN;
+
+NOTE: There were 34 observations read from the data set WORK.CENTER_A.
+NOTE: The data set WORK.CENTER_A_REVISED has 36 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+82         	PROC PRINT DATA=center_a_revised;
+83         	RUN;
+
+NOTE: There were 36 observations read from the data set WORK.CENTER_A_REVISED.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+84
+85         *Center B Figure 2;
+86
+87         DATA center_b;
+88         	INFILE DATALINES firstobs=2 missover;
+89         	INPUT id gender age visit1 visit2 visit3;
+90         	center=2;
+91         	FORMAT id gender age visit score center;
+92         	DATALINES;
+106        ;
+107        	RUN;
+NOTE: Variable visit is uninitialized.
+NOTE: Variable score is uninitialized.
+
+NOTE: The data set WORK.CENTER_B has 12 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+108        	PROC PRINT DATA=center_b;
+109        	RUN;
+
+NOTE: There were 12 observations read from the data set WORK.CENTER_B.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+110
+111        *Center B Figure 3;
+112        DATA center_b_revised;
+113        	SET center_b;
+114        	ARRAY array{3} visit1 visit2 visit3;
+115        	DO i = 1 TO 3;
+116        		visit = array{i};
+117        		score = visit;
+118        		visit = i;
+119        		OUTPUT;
+120
+121        	END;
+122        	DROP visit1 visit2 visit3 i;
+123        RUN;
+
+NOTE: There were 12 observations read from the data set WORK.CENTER_B.
+NOTE: The data set WORK.CENTER_B_REVISED has 36 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+124        	PROC PRINT DATA=center_b_revised;
+125        	RUN;
+
+NOTE: There were 36 observations read from the data set WORK.CENTER_B_REVISED.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+126
+127        *Concatenation;
+128
+129        DATA combined;
+130        	SET center_a_revised center_b_revised;
+131         RUN;
+
+NOTE: There were 36 observations read from the data set WORK.CENTER_A_REVISED.
+NOTE: There were 36 observations read from the data set WORK.CENTER_B_REVISED.
+NOTE: The data set WORK.COMBINED has 72 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+132        	PROC PRINT DATA=combined;
+133        	RUN;
+
+NOTE: There were 72 observations read from the data set WORK.COMBINED.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+134
+135
+136
+137        *Exploration;
+138
+139
+140
+141        PROC FORMAT;
+142        	VALUE agegrp	low-64 = "Adult"
+143        				65-74 = "Senior"
+144        				75-high = "Elderly";
+145
+146        	VALUE	gen		1 = "Female"
+147        				0 = "Male";
+148
+149        	VALUE	vis		0 = " "
+150        				1 = "0 Months"
+151        				2 = "3 Months"
+152        				3 = "6 Months";
+153
+154        	VALUE	cen		1 = "Center A"
+155        				2 = "Center B";
+156        RUN;
+NOTE: Format AGEGRP has been output.
+NOTE: Format GEN has been output.
+NOTE: Format VIS has been output.
+NOTE: Format CEN has been output.
+NOTE: PROCEDURE FORMAT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+157
+158        *Figure 5;
+159
+160        PROC REPORT DATA=combined;
+161        COLUMN visit gender center,(score,(N Mean STD)) tstat;
+162        DEFINE visit / GROUP FORMAT = vis. "Time of Visit";
+163        DEFINE gender / GROUP FORMAT = gen. "Patient Gender" ;
+164        DEFINE center / ACROSS FORMAT = cen. "Center";
+165        DEFINE score / "SAPS-PD Score";
+166        DEFINE N / FORMAT = 2.0;
+167        DEFINE MEAN / FORMAT= 4.2;
+168        DEFINE STD / FORMAT = 4.2;
+169        DEFINE tstat / COMPUTED FORMAT = 4.2 "Welch's t-statistic";
+170        	 COMPUTE tstat;
+171        	 	tstat = (_c4_-_c7_)/(((_c5_**2)/_c3_)+((_c8_**2)/_c6_))**(.5);
+172        		ENDCOMP;
+173        BREAK AFTER visit / SUMMARIZE STYLE = {BACKGROUND = grey};
+174        COMPUTE AFTER visit;
+175        		visit = "";
+176        	ENDCOMP;
+177
+178
+179        RUN;
+
+NOTE: There were 72 observations read from the data set WORK.COMBINED.
+NOTE: PROCEDURE REPORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+180
+181        *Figure 4;
+182
+183
+184        PROC REPORT DATA=combined;
+185        COLUMN visit age center,(score,(N Mean STD)) sddiff;
+186        DEFINE visit / GROUP FORMAT = vis. "Time of Visit";
+187        DEFINE age / GROUP FORMAT = agegrp. "Patient Age Group" ;
+188        DEFINE center / ACROSS FORMAT = cen. "Center";
+189        DEFINE score / "SAPS-PD Score";
+190        DEFINE N / FORMAT = 3.0;
+191        DEFINE MEAN / FORMAT= 4.2;
+192        DEFINE STD / FORMAT = 4.2;
+193        DEFINE sddiff / COMPUTED "One Std Dev Diff?";
+194        COMPUTE sddiff / CHARACTER LENGTH = 3;
+195        		IF( (abs(_c4_-_c7_)/_c5_)  >= 1 | (abs(_c4_-_c7_)/_c8_) >= 1) THEN sddiff = "Yes";
+196        		ELSE sddiff = "No";
+197
+198
+199        		ENDCOMP;
+200
+201        RBREAK AFTER / SUMMARIZE STYLE = {BACKGROUND = grey};
+202
+203
+204
+205        RUN;
+
+NOTE: There were 72 observations read from the data set WORK.COMBINED.
+NOTE: PROCEDURE REPORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+206
+207
+208
+209        RUN;
+210
+211
+212        *Figure 6-8;
+213
+214        PROC SORT DATA = combined;
+215        	BY center id;
+216        RUN;
+NOTE: There were 72 observations read from the data set WORK.COMBINED.
+NOTE: The data set WORK.COMBINED has 72 observations and 6 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+217
+218
+219        DATA combined_wide;
+220        	SET combined;
+221        	BY center id;
+222        	ARRAY array2{3} score1-score3;
+223        	RETAIN score1-score3;
+224        	IF (FIRST.id) THEN DO i = 1 TO 3;
+225        		array2{i} = .;
+226        	END;
+227        	array2{visit} = score;
+228        	IF (LAST.id) THEN OUTPUT;
+229        LABEL score1 = "Baseline Observation"
+230        	score2 = "3 Month Observation"
+231        	score3= "6 Month Observation";
+232        	DROP score visit i;
+233
+234        	RENAME score1=visit1 score2=visit2 score3=visit3;
+235
+236        RUN;
+
+NOTE: There were 72 observations read from the data set WORK.COMBINED.
+NOTE: The data set WORK.COMBINED_WIDE has 24 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+237        	PROC PRINT DATA=combined_wide Label;
+238
+239        RUN;
+
+NOTE: There were 24 observations read from the data set WORK.COMBINED_WIDE.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+240
+241        PROC FORMAT;
+242        	VALUE sapspd	. = "Lost to Follow-up"
+243        					0-2 = "Low"
+244        					2<-4 = "Moderate"
+245        					4<-high = "Severe";
+246        RUN;
+NOTE: Format SAPSPD has been output.
+NOTE: PROCEDURE FORMAT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+247
+248        * Baseline vs. 3 Months;
+249        PROC REPORT DATA = combined_wide MISSING;
+250        	COLUMN visit1 N visit2 perlost;
+251        	DEFINE visit1 / GROUP FORMAT = sapspd. "0 Months";
+252        	DEFINE visit2 / ACROSS FORMAT = sapspd. "3 Months";
+253        	DEFINE perlost / COMPUTED "Percent Lost to Follow-up" FORMAT = PERCENT6.1;
+254        	COMPUTE perlost;
+255        		perlost = _c3_ / _c2_;
+256        	ENDCOMP;
+257        RUN;
+
+NOTE: There were 24 observations read from the data set WORK.COMBINED_WIDE.
+NOTE: PROCEDURE REPORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+258
+259        * Baseline vs. 6 Months;
+260        PROC REPORT DATA = combined_wide MISSING;
+261        	COLUMN visit1 N visit3 perlost;
+262        	DEFINE visit1 / GROUP FORMAT = sapspd. "0 Months";
+263        	DEFINE visit3 / ACROSS FORMAT = sapspd. "6 Months";
+264        	DEFINE perlost / COMPUTED "Percent Lost to Follow-up" FORMAT = PERCENT6.1;
+265        	COMPUTE perlost;
+266        		perlost = _c3_ / _c2_;
+267        	ENDCOMP;
+268        RUN;
+
+NOTE: There were 24 observations read from the data set WORK.COMBINED_WIDE.
+NOTE: PROCEDURE REPORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+269
+270        * 3 Months vs. 6 Months;
+271        PROC REPORT DATA = combined_wide MISSING;
+272        	COLUMN visit2 N visit3 perlost;
+273        	DEFINE visit2 / GROUP FORMAT = sapspd. "3 Months";
+274        	DEFINE visit3 / ACROSS FORMAT = sapspd. "6 Months";
+275        	DEFINE perlost / COMPUTED "Percent Lost to Follow-up" FORMAT = PERCENT6.1;
+276        	COMPUTE perlost;
+277        		perlost = _c3_ / _c2_;
+278        	ENDCOMP;
+279        RUN;
+
+NOTE: There were 24 observations read from the data set WORK.COMBINED_WIDE.
+NOTE: PROCEDURE REPORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

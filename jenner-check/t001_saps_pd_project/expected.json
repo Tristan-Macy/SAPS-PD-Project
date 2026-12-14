@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-14T20:57:25.070036Z",
+  "_captured_run_id": "r_1345f170b2424d4f885e7cea7e11a742",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.CENTER_A has 34 observations and 6 variables.",
+    "NOTE: The data set WORK.CENTER_A_REVISED has 36 observations and 6 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

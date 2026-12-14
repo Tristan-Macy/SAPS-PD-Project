@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_saps_pd_project",
+  "source_file": "SAPS-PD Project.sas",
+  "source_blob_sha": "d99fe165f50ce66074d6384c8cc2767cabdfac5c",
+  "source_commit": "5eb3f7543c1ba40be0df2eeeb87a2ce296e3d18e",
+  "notes": "Whole script minus the ODS PDF block. Environment edits only: the two INFILE paths became INFILE DATALINES with 34 and 12 mock rows, comment statements got their closing semicolon, the PDF section was dropped. All DATA/PROC steps are otherwise as written."
+}
